@@ -35,11 +35,24 @@ export const services = {
   },
 };
 
+/**
+ * The app's public base URL, used for portfolio links and the QR code baked
+ * into every exported PDF. Resolution order (most stable first):
+ *   1. NEXT_PUBLIC_APP_URL          — explicit override (set this to your domain)
+ *   2. VERCEL_PROJECT_PRODUCTION_URL — Vercel's stable production domain
+ *   3. VERCEL_URL                    — per-deployment URL (preview builds)
+ *   4. localhost                     — local dev
+ * A printed QR must keep working, so prefer the stable domain over per-deploy.
+ */
 export function appUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_APP_URL ??
-    (process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : "http://localhost:3000")
-  );
+  const explicit = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (explicit) return explicit.replace(/\/$/, "");
+
+  const prod = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (prod) return `https://${prod}`;
+
+  const deployment = process.env.VERCEL_URL;
+  if (deployment) return `https://${deployment}`;
+
+  return "http://localhost:3000";
 }
