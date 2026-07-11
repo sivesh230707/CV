@@ -7,7 +7,7 @@ import { ProcessGalley } from "@/components/landing/process-galley";
 import { SpecGrid } from "@/components/landing/spec-grid";
 import { PortfolioShowcase } from "@/components/landing/portfolio-showcase";
 import { ClosingCta } from "@/components/landing/closing-cta";
-import { Logo } from "@/components/layout/logo";
+import { SiteFooter } from "@/components/landing/site-footer";
 
 export const metadata: Metadata = {
   title: "Get hired — AI résumé & portfolio studio",
@@ -39,15 +39,7 @@ export default function LandingPage() {
 
       <PortfolioShowcase />
       <ClosingCta />
-
-      <footer className="border-t">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8">
-          <Logo />
-          <p className="font-mono text-xs text-muted-foreground">
-            Set in Libre Caslon &amp; IBM Plex · {new Date().getFullYear()}
-          </p>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }
