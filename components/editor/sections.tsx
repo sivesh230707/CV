@@ -3,9 +3,11 @@
 import * as React from "react";
 import {
   Controller,
+  useController,
   useFieldArray,
   useFormContext,
   type Control,
+  type FieldPath,
 } from "react-hook-form";
 import { nanoid } from "nanoid";
 import {
@@ -34,6 +36,56 @@ import { RichText } from "@/components/editor/rich-text";
 import { aiAchievements, aiSummary } from "@/actions/ai";
 import type { ResumeData } from "@/types/resume";
 import { cn } from "@/lib/utils";
+
+/* ── Controlled inputs ─────────────────────────────────────────────── */
+/*
+  RHF `register` leaves inputs uncontrolled and writes their value via ref;
+  Base UI's Input flags that as "changing default value after init". These
+  wrappers bind through `useController` so the inputs are properly
+  controlled — no warning, and the live preview stays in sync.
+*/
+
+type FieldName = FieldPath<ResumeData>;
+
+function CInput({
+  name,
+  ...props
+}: { name: FieldName } & Omit<
+  React.ComponentProps<typeof Input>,
+  "name" | "value" | "defaultValue" | "onChange" | "onBlur"
+>) {
+  const { control } = useFormContext<ResumeData>();
+  const { field } = useController({ control, name });
+  return (
+    <Input
+      {...props}
+      name={field.name}
+      value={typeof field.value === "string" ? field.value : ""}
+      onChange={field.onChange}
+      onBlur={field.onBlur}
+    />
+  );
+}
+
+function CTextarea({
+  name,
+  ...props
+}: { name: FieldName } & Omit<
+  React.ComponentProps<typeof Textarea>,
+  "name" | "value" | "defaultValue" | "onChange" | "onBlur"
+>) {
+  const { control } = useFormContext<ResumeData>();
+  const { field } = useController({ control, name });
+  return (
+    <Textarea
+      {...props}
+      name={field.name}
+      value={typeof field.value === "string" ? field.value : ""}
+      onChange={field.onChange}
+      onBlur={field.onBlur}
+    />
+  );
+}
 
 /* ── Shared section chrome ─────────────────────────────────────────── */
 
@@ -120,20 +172,55 @@ function ListInput({
       name={name}
       render={({ field }) => (
         <Field label={label}>
-          <Input
+          <ListField
             placeholder={placeholder}
-            defaultValue={(field.value as string[]).join(", ")}
-            onBlur={(e) =>
-              field.onChange(
-                e.target.value
-                  .split(",")
-                  .map((s) => s.trim())
-                  .filter(Boolean)
-              )
-            }
+            value={field.value as string[]}
+            onCommit={(items) => field.onChange(items)}
           />
         </Field>
       )}
+    />
+  );
+}
+
+/**
+ * Controlled text input for a comma-separated list. Editing stays as raw
+ * text so trailing commas type naturally; the parsed string[] is committed
+ * to the form on blur. Kept controlled (no defaultValue) so re-renders from
+ * elsewhere in the form don't warn.
+ */
+function ListField({
+  value,
+  onCommit,
+  placeholder,
+}: {
+  value: string[];
+  onCommit: (items: string[]) => void;
+  placeholder?: string;
+}) {
+  const [text, setText] = React.useState(value.join(", "));
+
+  // Reflect external changes (e.g. AI-populated fields) when not focused.
+  const joined = value.join(", ");
+  const ref = React.useRef<HTMLInputElement>(null);
+  React.useEffect(() => {
+    if (document.activeElement !== ref.current) setText(joined);
+  }, [joined]);
+
+  return (
+    <Input
+      ref={ref}
+      placeholder={placeholder}
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() =>
+        onCommit(
+          text
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+        )
+      }
     />
   );
 }
@@ -165,7 +252,7 @@ function RemoveButton({ onClick, label }: { onClick: () => void; label: string }
 /* ── Basics ────────────────────────────────────────────────────────── */
 
 export function BasicsSection() {
-  const { register, control, getValues, setValue } =
+  const { control, getValues, setValue } =
     useFormContext<ResumeData>();
   const [drafting, setDrafting] = React.useState(false);
 
@@ -187,32 +274,32 @@ export function BasicsSection() {
     <Section index="§1" title="Basics" hint="Name, contact, summary">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Full name" htmlFor="fullName">
-          <Input id="fullName" {...register("basics.fullName")} />
+          <CInput id="fullName" name="basics.fullName" />
         </Field>
         <Field label="Headline" htmlFor="headline">
-          <Input
+          <CInput
             id="headline"
             placeholder="Product Engineer · Design systems"
-            {...register("basics.headline")}
+            name="basics.headline"
           />
         </Field>
         <Field label="Email" htmlFor="email">
-          <Input id="email" type="email" {...register("basics.email")} />
+          <CInput id="email" type="email" name="basics.email" />
         </Field>
         <Field label="Phone" htmlFor="phone">
-          <Input id="phone" {...register("basics.phone")} />
+          <CInput id="phone" name="basics.phone" />
         </Field>
         <Field label="Location" htmlFor="location">
-          <Input id="location" {...register("basics.location")} />
+          <CInput id="location" name="basics.location" />
         </Field>
         <Field label="Website" htmlFor="website">
-          <Input id="website" placeholder="https://…" {...register("basics.website")} />
+          <CInput id="website" placeholder="https://…" name="basics.website" />
         </Field>
         <Field label="LinkedIn" htmlFor="linkedin">
-          <Input id="linkedin" placeholder="https://linkedin.com/in/…" {...register("basics.linkedin")} />
+          <CInput id="linkedin" placeholder="https://linkedin.com/in/…" name="basics.linkedin" />
         </Field>
         <Field label="GitHub" htmlFor="github">
-          <Input id="github" placeholder="https://github.com/…" {...register("basics.github")} />
+          <CInput id="github" placeholder="https://github.com/…" name="basics.github" />
         </Field>
       </div>
       <div className="mt-4 grid gap-1.5">
@@ -291,7 +378,7 @@ function ExperienceItem({
   index: number;
   onRemove: () => void;
 }) {
-  const { register, control, getValues, setValue } =
+  const { control, getValues, setValue } =
     useFormContext<ResumeData>();
   const [notesOpen, setNotesOpen] = React.useState(false);
   const [notes, setNotes] = React.useState("");
@@ -322,20 +409,20 @@ function ExperienceItem({
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Company">
-          <Input {...register(`experience.${index}.company`)} />
+          <CInput name={`experience.${index}.company`} />
         </Field>
         <Field label="Role">
-          <Input {...register(`experience.${index}.role`)} />
+          <CInput name={`experience.${index}.role`} />
         </Field>
         <Field label="Location">
-          <Input {...register(`experience.${index}.location`)} />
+          <CInput name={`experience.${index}.location`} />
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Start">
-            <Input placeholder="2022-03" {...register(`experience.${index}.startDate`)} />
+            <CInput placeholder="2022-03" name={`experience.${index}.startDate`} />
           </Field>
           <Field label="End">
-            <Input placeholder="2024-06" {...register(`experience.${index}.endDate`)} />
+            <CInput placeholder="2024-06" name={`experience.${index}.endDate`} />
           </Field>
         </div>
       </div>
@@ -420,7 +507,7 @@ function ExperienceItem({
 /* ── Education ─────────────────────────────────────────────────────── */
 
 export function EducationSection() {
-  const { register, control } = useFormContext<ResumeData>();
+  const { control } = useFormContext<ResumeData>();
   const { fields, append, remove } = useFieldArray({
     control,
     name: "education",
@@ -436,28 +523,28 @@ export function EducationSection() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Institution">
-                <Input {...register(`education.${i}.institution`)} />
+                <CInput name={`education.${i}.institution`} />
               </Field>
               <Field label="Degree">
-                <Input placeholder="B.S." {...register(`education.${i}.degree`)} />
+                <CInput placeholder="B.S." name={`education.${i}.degree`} />
               </Field>
               <Field label="Field of study">
-                <Input {...register(`education.${i}.field`)} />
+                <CInput name={`education.${i}.field`} />
               </Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Start">
-                  <Input placeholder="2013" {...register(`education.${i}.startDate`)} />
+                  <CInput placeholder="2013" name={`education.${i}.startDate`} />
                 </Field>
                 <Field label="End">
-                  <Input placeholder="2017" {...register(`education.${i}.endDate`)} />
+                  <CInput placeholder="2017" name={`education.${i}.endDate`} />
                 </Field>
               </div>
             </div>
             <div className="mt-4">
               <Field label="Details">
-                <Input
+                <CInput
                   placeholder="Honors, focus area, activities"
-                  {...register(`education.${i}.details`)}
+                  name={`education.${i}.details`}
                 />
               </Field>
             </div>
@@ -485,7 +572,7 @@ export function EducationSection() {
 /* ── Skills ────────────────────────────────────────────────────────── */
 
 export function SkillsSection() {
-  const { register, control } = useFormContext<ResumeData>();
+  const { control } = useFormContext<ResumeData>();
   const { fields, append, remove } = useFieldArray({ control, name: "skills" });
 
   return (
@@ -497,7 +584,7 @@ export function SkillsSection() {
             className="grid gap-3 rounded-md border border-dashed p-4 sm:grid-cols-[1fr_2fr_auto] sm:items-end"
           >
             <Field label="Category">
-              <Input placeholder="Frontend" {...register(`skills.${i}.category`)} />
+              <CInput placeholder="Frontend" name={`skills.${i}.category`} />
             </Field>
             <ListInput
               control={control}
@@ -520,7 +607,7 @@ export function SkillsSection() {
 /* ── Projects ──────────────────────────────────────────────────────── */
 
 export function ProjectsSection() {
-  const { register, control } = useFormContext<ResumeData>();
+  const { control } = useFormContext<ResumeData>();
   const { fields, append, remove } = useFieldArray({
     control,
     name: "projects",
@@ -536,15 +623,15 @@ export function ProjectsSection() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Name">
-                <Input {...register(`projects.${i}.name`)} />
+                <CInput name={`projects.${i}.name`} />
               </Field>
               <Field label="URL">
-                <Input placeholder="https://…" {...register(`projects.${i}.url`)} />
+                <CInput placeholder="https://…" name={`projects.${i}.url`} />
               </Field>
             </div>
             <div className="mt-4 grid gap-4">
               <Field label="Description">
-                <Textarea rows={2} {...register(`projects.${i}.description`)} />
+                <CTextarea rows={2} name={`projects.${i}.description`} />
               </Field>
               <ListInput
                 control={control}

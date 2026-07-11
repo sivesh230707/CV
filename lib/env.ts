@@ -22,6 +22,9 @@ export const services = {
   get openrouter() {
     return Boolean(process.env.OPENROUTER_API_KEY);
   },
+  get gemini() {
+    return Boolean(process.env.GEMINI_API_KEY);
+  },
   get upstash() {
     return Boolean(
       process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN

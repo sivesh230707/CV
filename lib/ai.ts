@@ -3,13 +3,17 @@ import { services } from "@/lib/env";
 import { SYSTEM_PROMPT } from "@/prompts/resume";
 
 /**
- * OpenRouter gateway. The model is interchangeable via OPENROUTER_MODEL —
- * swapping models requires no application changes. Without an API key,
+ * AI gateway. OpenRouter is the primary path (model interchangeable via
+ * OPENROUTER_MODEL, per the blueprint); Gemini is a direct fallback for
+ * when only a Google AI Studio key is available. Neither configured →
  * deterministic mock responses keep every AI feature demoable.
  */
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-const DEFAULT_MODEL = "anthropic/claude-sonnet-4.5";
+const DEFAULT_OPENROUTER_MODEL = "anthropic/claude-sonnet-4.5";
+
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models";
+const DEFAULT_GEMINI_MODEL = "gemini-flash-latest";
 
 export type AiTask =
   | "summary"
@@ -20,8 +24,14 @@ export type AiTask =
   | "achievements";
 
 export async function complete(task: AiTask, userPrompt: string): Promise<string> {
-  if (!services.openrouter) return mockResponse(task, userPrompt);
+  if (services.openrouter) return callOpenRouter(task, userPrompt);
+  if (services.gemini) return callGemini(task, userPrompt);
+  return mockResponse(task, userPrompt);
+}
 
+// ── OpenRouter ─────────────────────────────────────────────────────────
+
+async function callOpenRouter(task: AiTask, userPrompt: string): Promise<string> {
   const res = await fetch(OPENROUTER_URL, {
     method: "POST",
     headers: {
@@ -31,7 +41,7 @@ export async function complete(task: AiTask, userPrompt: string): Promise<string
       "X-Title": "CVForge",
     },
     body: JSON.stringify({
-      model: process.env.OPENROUTER_MODEL ?? DEFAULT_MODEL,
+      model: process.env.OPENROUTER_MODEL ?? DEFAULT_OPENROUTER_MODEL,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: userPrompt },
@@ -49,6 +59,35 @@ export async function complete(task: AiTask, userPrompt: string): Promise<string
   };
   const content = json.choices?.[0]?.message?.content;
   if (!content) throw new Error("OpenRouter returned an empty response");
+  return content.trim();
+}
+
+// ── Gemini (direct) ───────────────────────────────────────────────────
+
+async function callGemini(task: AiTask, userPrompt: string): Promise<string> {
+  const model = process.env.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL;
+  const res = await fetch(`${GEMINI_URL}/${model}:generateContent`, {
+    method: "POST",
+    headers: {
+      "x-goog-api-key": process.env.GEMINI_API_KEY!,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+      generationConfig: { temperature: task === "grammar" ? 0.2 : 0.7 },
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`Gemini error ${res.status}: ${body.slice(0, 300)}`);
+  }
+  const json = (await res.json()) as {
+    candidates?: { content?: { parts?: { text?: string }[] } }[];
+  };
+  const content = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("");
+  if (!content) throw new Error("Gemini returned an empty response");
   return content.trim();
 }
 
