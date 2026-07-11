@@ -13,7 +13,7 @@ export default function NotFound() {
         may have changed or the résumé was deleted.
       </p>
       <Button className="mt-8" render={<Link href="/" />}>
-        Back to CVForge
+        Back to Get hired
       </Button>
     </main>
   );

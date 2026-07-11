@@ -32,8 +32,8 @@ const caslon = Libre_Caslon_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
   title: {
-    default: "CVForge — AI résumé & portfolio studio",
-    template: "%s · CVForge",
+    default: "Get hired — AI résumé & portfolio studio",
+    template: "%s · Get hired",
   },
   description:
     "Write a recruiter-ready résumé with an AI editor, then publish it as an animated portfolio with its own QR code.",

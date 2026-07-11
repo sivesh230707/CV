@@ -85,7 +85,7 @@ export function PortfolioShowcase() {
                 Open the demo portfolio
               </Button>
               <p className="mt-2 font-mono text-[11px] text-muted-foreground">
-                cvforge.app/p/alex-carter
+get-hired.app/p/alex-carter
               </p>
             </div>
           </div>

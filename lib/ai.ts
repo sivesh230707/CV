@@ -38,7 +38,7 @@ async function callOpenRouter(task: AiTask, userPrompt: string): Promise<string>
       Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
       "Content-Type": "application/json",
       "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
-      "X-Title": "CVForge",
+      "X-Title": "Get hired",
     },
     body: JSON.stringify({
       model: process.env.OPENROUTER_MODEL ?? DEFAULT_OPENROUTER_MODEL,

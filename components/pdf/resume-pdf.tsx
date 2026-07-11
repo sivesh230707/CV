@@ -98,7 +98,7 @@ export function ResumePdf({
     <Document
       title={`${basics.fullName || "Résumé"}`}
       author={basics.fullName}
-      creator="CVForge"
+      creator="Get hired"
     >
       <Page size="LETTER" style={styles.page}>
         <View style={styles.masthead}>

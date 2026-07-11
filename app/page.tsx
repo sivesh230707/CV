@@ -10,7 +10,7 @@ import { ClosingCta } from "@/components/landing/closing-cta";
 import { Logo } from "@/components/layout/logo";
 
 export const metadata: Metadata = {
-  title: "CVForge — AI résumé & portfolio studio",
+  title: "Get hired — AI résumé & portfolio studio",
   description:
     "Write a recruiter-ready résumé with an AI editor, export a typeset PDF, and publish a live portfolio behind its own QR code.",
 };

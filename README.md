@@ -1,4 +1,4 @@
-# CVForge — AI résumé & portfolio studio
+# Get hired — AI résumé & portfolio studio
 
 An AI-powered CV and portfolio platform built from the *AI CV Generator Master Blueprint v2*.
 
@@ -35,7 +35,7 @@ For Supabase, apply `supabase/migrations/0001_init.sql` (tables + deny-by-defaul
 
    | Variable | Notes |
    | --- | --- |
-   | `NEXT_PUBLIC_APP_URL` | Your production URL, e.g. `https://cvforge.vercel.app`. Used for portfolio links + the QR baked into every PDF. If unset, Vercel's production domain is used automatically. |
+   | `NEXT_PUBLIC_APP_URL` | Your production URL, e.g. `https://get-hired.vercel.app`. Used for portfolio links + the QR baked into every PDF. If unset, Vercel's production domain is used automatically. |
    | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | From Supabase → Project Settings → API. |
    | `SUPABASE_SERVICE_ROLE_KEY` | The `service_role` secret. Server-only — never exposed to the client. |
    | `OPENROUTER_API_KEY` *or* `GEMINI_API_KEY` | Either enables real AI. `OPENROUTER_MODEL` / `GEMINI_MODEL` pick the model. |

@@ -19,14 +19,14 @@ function upstashLimiter(): Ratelimit | null {
     upstash = new Ratelimit({
       redis: Redis.fromEnv(),
       limiter: Ratelimit.slidingWindow(LIMIT, "1 m"),
-      prefix: "cvforge:ai",
+      prefix: "get-hired:ai",
     });
   }
   return upstash;
 }
 
 const g = globalThis as unknown as {
-  __cvforgeRates?: Map<string, number[]>;
+  __getHiredRates?: Map<string, number[]>;
 };
 
 export async function checkRateLimit(
@@ -37,16 +37,16 @@ export async function checkRateLimit(
     const { success, remaining } = await limiter.limit(key);
     return { ok: success, remaining };
   }
-  if (!g.__cvforgeRates) g.__cvforgeRates = new Map();
+  if (!g.__getHiredRates) g.__getHiredRates = new Map();
   const now = Date.now();
-  const hits = (g.__cvforgeRates.get(key) ?? []).filter(
+  const hits = (g.__getHiredRates.get(key) ?? []).filter(
     (t) => now - t < WINDOW_MS
   );
   if (hits.length >= LIMIT) {
-    g.__cvforgeRates.set(key, hits);
+    g.__getHiredRates.set(key, hits);
     return { ok: false, remaining: 0 };
   }
   hits.push(now);
-  g.__cvforgeRates.set(key, hits);
+  g.__getHiredRates.set(key, hits);
   return { ok: true, remaining: LIMIT - hits.length };
 }

@@ -25,18 +25,18 @@ type MemStore = {
   seeded: boolean;
 };
 
-const g = globalThis as unknown as { __cvforgeStore?: MemStore };
+const g = globalThis as unknown as { __getHiredStore?: MemStore };
 
 function mem(): MemStore {
-  if (!g.__cvforgeStore) {
-    g.__cvforgeStore = {
+  if (!g.__getHiredStore) {
+    g.__getHiredStore = {
       resumes: new Map(),
       views: new Map(),
       scans: new Map(),
       seeded: false,
     };
   }
-  return g.__cvforgeStore;
+  return g.__getHiredStore;
 }
 
 function seedFor(userId: string) {

@@ -8,7 +8,7 @@ export function Logo({ href = "/" }: { href?: string }) {
         ¶
       </span>
       <span className="font-mono text-sm font-medium tracking-[0.18em] uppercase">
-        CVForge
+        Get hired
       </span>
     </Link>
   );

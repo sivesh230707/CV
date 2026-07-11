@@ -392,7 +392,7 @@ export function PortfolioView({
 
       <footer className="border-t py-6 text-center">
         <p className="font-mono text-[11px] text-muted-foreground">
-          Published with CVForge
+          Published with Get hired
         </p>
       </footer>
     </div>

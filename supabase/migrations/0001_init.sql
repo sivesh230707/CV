@@ -1,4 +1,4 @@
--- CVForge initial schema
+-- Get hired initial schema
 -- Auth0 is the identity provider, so user_id is the Auth0 `sub` claim (text).
 -- The app talks to the database through the service-role key on the server;
 -- RLS below protects against any direct client access with the anon key.
