@@ -1,7 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion } from "motion/react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -36,6 +41,14 @@ export function PortfolioView({
   const reduce = useReducedMotion();
   const rootRef = React.useRef<HTMLDivElement>(null);
 
+  // Reading progress, drawn like a ruler filling along the top edge.
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 24,
+    restDelta: 0.001,
+  });
+
   // Scroll-triggered reveals via GSAP.
   React.useEffect(() => {
     if (reduce) return;
@@ -51,6 +64,21 @@ export function PortfolioView({
             duration: 0.7,
             ease: "power2.out",
             scrollTrigger: { trigger: el, start: "top 85%" },
+          }
+        );
+      });
+      // Skill chips cascade in a fast stagger within their group.
+      gsap.utils.toArray<HTMLElement>("[data-chips]").forEach((group) => {
+        gsap.fromTo(
+          group.children,
+          { y: 12, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.4,
+            stagger: 0.045,
+            ease: "power2.out",
+            scrollTrigger: { trigger: group, start: "top 88%" },
           }
         );
       });
@@ -75,6 +103,12 @@ export function PortfolioView({
 
   return (
     <div ref={rootRef} className="min-h-svh bg-background text-foreground">
+      {/* Reading-progress ruler */}
+      <motion.div
+        style={{ scaleX: reduce ? 1 : progress }}
+        className="fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-[var(--guide-strong)]"
+        aria-hidden
+      />
       {/* Minimal header */}
       <header className="fixed inset-x-0 top-0 z-40 border-b border-transparent bg-background/70 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-5">
@@ -203,7 +237,7 @@ export function PortfolioView({
                 {data.experience.map((exp) => (
                   <article key={exp.id} data-reveal className="relative pl-8">
                     <span
-                      className="absolute left-0 top-2 size-[7px] rounded-full bg-[var(--guide-strong)]"
+                      className="dot-pulse absolute left-0 top-2 size-[7px] rounded-full bg-[var(--guide-strong)]"
                       aria-hidden
                     />
                     <p className="font-mono text-xs text-muted-foreground">
@@ -240,7 +274,7 @@ export function PortfolioView({
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="font-display text-xl">{project.name}</h3>
                       {project.url && (
-                        <ExternalLink className="mt-1 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+                        <ExternalLink className="mt-1 size-4 shrink-0 text-muted-foreground transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
                       )}
                     </div>
                     {project.description && (
@@ -292,11 +326,11 @@ export function PortfolioView({
                       {group.category}
                     </p>
                   )}
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2" data-chips>
                     {group.items.map((item) => (
                       <span
                         key={item}
-                        className="rounded-full border px-3 py-1 text-sm transition-colors hover:border-[var(--guide-strong)]/60 hover:text-primary"
+                        className="rounded-full border px-3 py-1 text-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--guide-strong)]/60 hover:text-primary"
                       >
                         {item}
                       </span>
@@ -394,12 +428,13 @@ function ExtLink({
   icon: React.ComponentType<{ className?: string }>;
   label: string;
 }) {
+  const url = /^https?:\/\//i.test(href) ? href : `https://${href}`;
   return (
     <a
-      href={href}
+      href={url}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-1.5 hover:text-primary"
+      className="inline-flex items-center gap-1.5 transition-colors hover:text-primary"
     >
       <Icon className="size-3.5" />
       {label}

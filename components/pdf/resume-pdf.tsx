@@ -35,6 +35,7 @@ const styles = StyleSheet.create({
   name: { fontFamily: "Times-Bold", fontSize: 26, lineHeight: 1.1 },
   headline: { marginTop: 3, fontSize: 10.5, color: soft },
   contact: { marginTop: 8, fontSize: 8.5, color: soft },
+  contactLink: { color: "#2e7a96", textDecoration: "none" },
   qrBlock: { alignItems: "center", width: 74 },
   qr: { width: 58, height: 58 },
   qrCaption: { marginTop: 3, fontSize: 6.5, color: faint, textAlign: "center" },
@@ -74,16 +75,24 @@ export function ResumePdf({
   portfolioUrl: string;
 }) {
   const { basics } = data;
-  const contact = [
-    basics.email,
-    basics.phone,
-    basics.location,
-    strip(basics.website),
-    strip(basics.linkedin),
-    strip(basics.github),
-  ]
-    .filter(Boolean)
-    .join("   ·   ");
+  // Clickable contact entries: [label, href]. Location stays plain text.
+  const contact: { text: string; href?: string }[] = [
+    basics.email && {
+      text: basics.email,
+      href: `mailto:${basics.email}`,
+    },
+    basics.phone && {
+      text: basics.phone,
+      href: `tel:${basics.phone.replace(/[^+\d]/g, "")}`,
+    },
+    basics.location && { text: basics.location },
+    basics.website && { text: strip(basics.website), href: http(basics.website) },
+    basics.linkedin && {
+      text: strip(basics.linkedin),
+      href: http(basics.linkedin),
+    },
+    basics.github && { text: strip(basics.github), href: http(basics.github) },
+  ].filter(Boolean) as { text: string; href?: string }[];
 
   return (
     <Document
@@ -98,7 +107,22 @@ export function ResumePdf({
             {basics.headline ? (
               <Text style={styles.headline}>{basics.headline}</Text>
             ) : null}
-            {contact ? <Text style={styles.contact}>{contact}</Text> : null}
+            {contact.length > 0 ? (
+              <Text style={styles.contact}>
+                {contact.map((item, i) => (
+                  <Text key={i}>
+                    {i > 0 ? "   ·   " : ""}
+                    {item.href ? (
+                      <Link src={item.href} style={styles.contactLink}>
+                        {item.text}
+                      </Link>
+                    ) : (
+                      item.text
+                    )}
+                  </Text>
+                ))}
+              </Text>
+            ) : null}
           </View>
           <Link src={portfolioUrl} style={styles.qrBlock}>
             {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image has no alt prop */}
@@ -195,9 +219,11 @@ export function ResumePdf({
                 <Text style={styles.itemTitle}>
                   {project.name || "Project"}
                   {project.url ? (
-                    <Text style={{ fontFamily: "Helvetica", ...{ fontSize: 8 }, color: faint }}>
+                    <Text style={{ fontFamily: "Helvetica", fontSize: 8 }}>
                       {"   "}
-                      {strip(project.url)}
+                      <Link src={http(project.url)} style={styles.contactLink}>
+                        {strip(project.url)}
+                      </Link>
                     </Text>
                   ) : null}
                 </Text>
@@ -220,4 +246,8 @@ export function ResumePdf({
 
 function strip(url: string): string {
   return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+}
+
+function http(url: string): string {
+  return /^https?:\/\//i.test(url) ? url : `https://${url}`;
 }

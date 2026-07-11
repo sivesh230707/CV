@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
 import {
   Copy,
   ExternalLink,
@@ -31,10 +32,12 @@ export function ResumeCard({
   resume,
   stats,
   portfolioUrl,
+  index = 0,
 }: {
   resume: Resume;
   stats: Stats;
   portfolioUrl: string;
+  index?: number;
 }) {
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
@@ -44,7 +47,12 @@ export function ResumeCard({
   const updated = formatIsoDate(resume.updatedAt);
 
   return (
-    <div className="group relative">
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay: Math.min(index, 8) * 0.06 }}
+      className="group relative"
+    >
       <Link
         href={`/editor/${resume.id}`}
         className="block focus-visible:outline-2 focus-visible:outline-ring"
@@ -152,6 +160,6 @@ export function ResumeCard({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-    </div>
+    </motion.div>
   );
 }

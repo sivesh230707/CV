@@ -52,24 +52,42 @@ export function ResumePreview({
           )}
           {hasContact && (
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#232a30]/60">
-              {basics.email && <ContactItem icon={Mail} text={basics.email} />}
-              {basics.phone && <ContactItem icon={Phone} text={basics.phone} />}
+              {basics.email && (
+                <ContactItem
+                  icon={Mail}
+                  text={basics.email}
+                  href={`mailto:${basics.email}`}
+                />
+              )}
+              {basics.phone && (
+                <ContactItem
+                  icon={Phone}
+                  text={basics.phone}
+                  href={`tel:${basics.phone.replace(/[^+\d]/g, "")}`}
+                />
+              )}
               {basics.location && (
                 <ContactItem icon={MapPin} text={basics.location} />
               )}
               {basics.website && (
-                <ContactItem icon={Globe} text={stripProtocol(basics.website)} />
+                <ContactItem
+                  icon={Globe}
+                  text={stripProtocol(basics.website)}
+                  href={ensureHttp(basics.website)}
+                />
               )}
               {basics.linkedin && (
                 <ContactItem
                   icon={LinkedinIcon}
                   text={stripProtocol(basics.linkedin)}
+                  href={ensureHttp(basics.linkedin)}
                 />
               )}
               {basics.github && (
                 <ContactItem
                   icon={GithubIcon}
                   text={stripProtocol(basics.github)}
+                  href={ensureHttp(basics.github)}
                 />
               )}
             </div>
@@ -167,9 +185,14 @@ export function ResumePreview({
                   <p className="text-sm font-semibold text-[#1a2129]">
                     {project.name || "Project"}
                     {project.url && (
-                      <span className="ml-2 font-mono text-[10px] font-normal text-[#232a30]/55">
+                      <a
+                        href={ensureHttp(project.url)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="ml-2 font-mono text-[10px] font-normal text-[#232a30]/55 underline decoration-[#232a30]/20 underline-offset-2 transition-colors hover:text-[var(--guide-strong)] hover:decoration-[var(--guide-strong)]"
+                      >
                         {stripProtocol(project.url)}
-                      </span>
+                      </a>
                     )}
                   </p>
                   {project.description && (
@@ -210,10 +233,25 @@ function SheetSection({
 function ContactItem({
   icon: Icon,
   text,
+  href,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   text: string;
+  href?: string;
 }) {
+  if (href) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex items-center gap-1 underline decoration-[#232a30]/20 underline-offset-2 transition-colors hover:text-[var(--guide-strong)] hover:decoration-[var(--guide-strong)]"
+      >
+        <Icon className="size-3" />
+        {text}
+      </a>
+    );
+  }
   return (
     <span className="inline-flex items-center gap-1">
       <Icon className="size-3" />
@@ -248,4 +286,8 @@ function looksLikePlainText(value: string): boolean {
 
 function stripProtocol(url: string): string {
   return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+}
+
+function ensureHttp(url: string): string {
+  return /^https?:\/\//i.test(url) ? url : `https://${url}`;
 }

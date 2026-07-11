@@ -53,6 +53,7 @@ export default async function DashboardPage() {
                   resume={resume}
                   stats={stats[i]}
                   portfolioUrl={`${appUrl()}/p/${resume.portfolioId}`}
+                  index={i}
                 />
               ))}
             </div>

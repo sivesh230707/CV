@@ -188,7 +188,9 @@ function SaveIndicator({ state }: { state: SaveState }) {
       className={
         state === "error"
           ? "font-mono text-[11px] text-destructive"
-          : "font-mono text-[11px] text-muted-foreground"
+          : state === "saving"
+            ? "animate-pulse font-mono text-[11px] text-[var(--guide-strong)]"
+            : "font-mono text-[11px] text-muted-foreground"
       }
     >
       {text}

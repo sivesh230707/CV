@@ -199,6 +199,23 @@
   .font-display {
     font-family: var(--font-caslon), "Libre Caslon Display", Georgia, serif;
   }
+
+  /* Timeline dots breathe in non-photo blue */
+  .dot-pulse {
+    animation: dot-pulse 2.8s ease-out infinite;
+  }
+}
+
+@keyframes dot-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--guide);
+  }
+  60% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
