@@ -9,6 +9,7 @@ import {
   ScanSearch,
   Sparkles,
 } from "lucide-react";
+import { rise, stagger, inview } from "@/components/landing/motion-presets";
 
 const specs = [
   {
@@ -48,27 +49,32 @@ const specs = [
   },
 ];
 
-/** Feature grid, revealed on scroll like entries in a type specimen table. */
+/** Feature grid — cards read like sheets pulled from a flat file. */
 export function SpecGrid() {
   const reduce = useReducedMotion();
   return (
-    <div className="mt-10 grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-3">
-      {specs.map((spec, i) => (
+    <motion.div
+      variants={stagger}
+      initial={reduce ? false : "hidden"}
+      whileInView="show"
+      viewport={inview}
+      className="mt-10 grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-3"
+    >
+      {specs.map((spec) => (
         <motion.div
           key={spec.name}
-          initial={reduce ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.5, delay: (i % 3) * 0.1 }}
-          className="group bg-background p-6 transition-colors hover:bg-accent/40"
+          variants={rise}
+          className="reg-card group bg-background p-6 transition-colors hover:bg-accent/40"
         >
-          <spec.icon className="size-5 text-primary transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110" />
-          <h3 className="mt-3 font-medium">{spec.name}</h3>
+          <span className="grid size-9 place-items-center rounded-md bg-primary/10 text-primary transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110">
+            <spec.icon className="size-4.5" />
+          </span>
+          <h3 className="mt-3.5 font-medium">{spec.name}</h3>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
             {spec.detail}
           </p>
         </motion.div>
       ))}
-    </div>
+    </motion.div>
   );
 }

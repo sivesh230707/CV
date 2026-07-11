@@ -1,42 +1,44 @@
-import Link from "next/link";
 import type { Metadata } from "next";
+import { LandingHeader } from "@/components/landing/landing-header";
 import { LandingHero } from "@/components/landing/hero";
+import { MeasureStrip } from "@/components/landing/measure-strip";
+import { ProofDemo } from "@/components/landing/proof-demo";
+import { ProcessGalley } from "@/components/landing/process-galley";
 import { SpecGrid } from "@/components/landing/spec-grid";
+import { PortfolioShowcase } from "@/components/landing/portfolio-showcase";
+import { ClosingCta } from "@/components/landing/closing-cta";
 import { Logo } from "@/components/layout/logo";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "CVForge — AI résumé & portfolio studio",
+  description:
+    "Write a recruiter-ready résumé with an AI editor, export a typeset PDF, and publish a live portfolio behind its own QR code.",
 };
 
 export default function LandingPage() {
   return (
     <main className="flex-1">
-      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4">
-        <Logo />
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <Button variant="outline" render={<Link href="/dashboard" />}>
-            Sign in
-          </Button>
-        </div>
-      </header>
-
+      <LandingHeader />
       <LandingHero />
+      <MeasureStrip />
+      <ProcessGalley />
+      <ProofDemo />
 
       {/* Spec sheet — set like a type specimen's character table */}
       <section className="border-t">
-        <div className="mx-auto max-w-6xl px-4 py-20">
+        <div className="mx-auto max-w-6xl px-4 py-24">
           <p className="font-mono text-xs uppercase tracking-[0.22em] text-muted-foreground">
             Specification
           </p>
-          <h2 className="font-display mt-3 text-3xl sm:text-4xl">
+          <h2 className="font-display mt-3 text-4xl sm:text-5xl">
             Everything between draft and hired.
           </h2>
           <SpecGrid />
         </div>
       </section>
+
+      <PortfolioShowcase />
+      <ClosingCta />
 
       <footer className="border-t">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8">

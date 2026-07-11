@@ -218,6 +218,123 @@
   }
 }
 
+@layer components {
+  /* Typesetter's measure: fine tick marks along a ruled edge */
+  .measure-rule {
+    background-image: repeating-linear-gradient(
+      to right,
+      var(--guide-strong) 0,
+      var(--guide-strong) 1px,
+      transparent 1px,
+      transparent 12px
+    );
+    background-position: bottom;
+    background-repeat: repeat-x;
+    background-size: 12px 6px;
+  }
+
+  /* A blinking composition caret, like a live cursor on the galley */
+  .set-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 1px;
+    translate: 0 0.12em;
+    background: var(--guide-strong);
+    animation: caret-blink 1s step-end infinite;
+  }
+
+  /* Registration marks that appear at a card's corners on hover */
+  .reg-card {
+    position: relative;
+  }
+  .reg-card::before,
+  .reg-card::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: var(--guide-strong);
+    border-style: solid;
+    opacity: 0;
+    transition:
+      opacity 0.25s ease,
+      inset 0.25s ease;
+    pointer-events: none;
+  }
+  .reg-card::before {
+    top: 8px;
+    left: 8px;
+    border-width: 1px 0 0 1px;
+  }
+  .reg-card::after {
+    bottom: 8px;
+    right: 8px;
+    border-width: 0 1px 1px 0;
+  }
+  .reg-card:hover::before {
+    opacity: 1;
+    inset: 6px auto auto 6px;
+  }
+  .reg-card:hover::after {
+    opacity: 1;
+    inset: auto 6px 6px auto;
+  }
+
+  /* Proof strike: a mark ruled through weak copy, drawn in proof red */
+  .proof-line mark[data-strike] {
+    position: relative;
+    background: transparent;
+    color: var(--destructive);
+    white-space: nowrap;
+  }
+  .proof-line mark[data-strike]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 2px;
+    width: 0;
+    background: var(--destructive);
+    transition: width 0.5s ease;
+  }
+  .proof-line[data-struck="true"] mark[data-strike]::after {
+    width: 100%;
+  }
+
+  /* Wet-ink sheen that travels across a filled button */
+  .ink-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .ink-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.28) 50%,
+      transparent 80%
+    );
+    transform: translateX(-120%);
+    transition: transform 0.7s ease;
+  }
+  .ink-sheen:hover::after {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
